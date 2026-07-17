@@ -1,16 +1,8 @@
 #include <stdio.h>
+#include "item.h"
+#include "file.h"
 
 #define MAX_ITEMS 100
-
-struct item
-{
-    int id;
-    char name[20];
-    char category[20];
-    int price;
-    int stock;
-    int low_stock_limit;
-};
 
 /* Inventory Storage */
 static struct item inventory[MAX_ITEMS];
@@ -39,6 +31,11 @@ int findItemByID(int id)
 
 void additem(struct item *item)
 {
+    if (item_count >= MAX_ITEMS)
+    {
+        printf("Inventory Full!\n");
+        return;
+    }
     printf("Enter item id: ");
     scanf("%d", &item->id);
 
@@ -57,6 +54,10 @@ void additem(struct item *item)
     printf("Enter item low stock limit: ");
     scanf("%d", &item->low_stock_limit);
 
+    item_count++;
+
+    saveInventory(inventory, item_count);
+
     printf("\nItem added successfully!\n");
 }
 
@@ -69,7 +70,6 @@ void removeitem(void)
     }
 
     int id;
-    int delete_index = -1;
 
     printf("Enter Item ID to delete: ");
     scanf("%d", &id);
@@ -102,12 +102,13 @@ void removeitem(void)
     }
 
     /* Shift all items left */
-    for (int i = delete_index; i < item_count - 1; i++)
+    for (int i = index; i < item_count - 1; i++)
     {
         inventory[i] = inventory[i + 1];
     }
 
     item_count--;
+    saveInventory(inventory, item_count);
 
     printf("Item deleted successfully!\n");
 }
@@ -121,7 +122,6 @@ void edititem(void)
     }
 
     int id;
-    int edit_index = -1;
 
     printf("Enter Item ID to edit: ");
     scanf("%d", &id);
@@ -167,6 +167,8 @@ void edititem(void)
     printf("Enter new item low stock limit: ");
     scanf("%d", &inventory[index].low_stock_limit);
 
+    saveInventory(inventory, item_count);
+
     printf("Item edited successfully!\n");
 }
 
@@ -183,7 +185,6 @@ void searchitem(void)
     {
         printf("Item not found!\n");
         return;
-        
     }
     printf("\nItem Found:\n");
     printf("ID : %d\n", inventory[index].id);
@@ -193,7 +194,7 @@ void searchitem(void)
     printf("Stock : %d\n", inventory[index].stock);
     printf("Low Stock Limit : %d\n", inventory[index].low_stock_limit);
     return;
-    }
+}
 
 void displayitem(void)
 {
@@ -247,15 +248,7 @@ void inventory_menu(void)
         switch (inv_choice)
         {
         case 1:
-
-            if (item_count >= MAX_ITEMS)
-            {
-                printf("Inventory Full!\n");
-                break;
-            }
-
             additem(&inventory[item_count]);
-            item_count++;
             break;
 
         case 2:
@@ -282,6 +275,8 @@ void inventory_menu(void)
 
 int main(void)
 {
+    loadInventory(inventory, &item_count);
+    printf("Loaded items = %d\n", item_count);
     inventory_menu();
     return 0;
 }

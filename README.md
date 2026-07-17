@@ -31,7 +31,8 @@ A terminal-based Grocery Inventory Management System written in **C**. This proj
 .
 ├── inventory.c
 ├── inventory.h
-├── items.c
+├── file.c
+├── file.h
 ├── items.h
 ├── main.c
 ├── README.md
